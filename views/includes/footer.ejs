@@ -1,0 +1,51 @@
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="f-grid">
+      <div>
+        <h6>Support</h6>
+        <ul class="f-links">
+          <li><a href="/listings">Explore all stays</a></li>
+          <li><a href="/privacy">Privacy policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h6>Hosting</h6>
+        <ul class="f-links">
+          <li><a href="/listings/new">WanderLust your home</a></li>
+          <% if (currUser) { %>
+            <li><a href="/bookings">My bookings</a></li>
+          <% } else { %>
+            <li><a href="/signup">Create an account</a></li>
+            <li><a href="/login">Log in</a></li>
+          <% } %>
+        </ul>
+      </div>
+      <div>
+        <h6>WanderLust</h6>
+        <ul class="f-links">
+          <li><a href="/listings?category=beach">Beach escapes</a></li>
+          <li><a href="/listings?category=mountains">Mountain cabins</a></li>
+          <li><a href="/listings?category=cities">Iconic cities</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="f-bottom">
+      <div class="f-bottom-left">
+        <span>&copy; <%= new Date().getFullYear() %> WanderLust, Inc.</span>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/privacy">Privacy</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/terms">Terms</a>
+      </div>
+      <div class="f-bottom-right">
+        <span><i class="fa-solid fa-globe me-1"></i> English (IN)</span>
+        <span>&#8377; INR</span>
+        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,32 @@
+<% layout("/layouts/boilerplate") %>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-card-head">Log in</div>
+    <div class="auth-card-body">
+      <h1>Welcome to WanderLust</h1>
+      <form action="/login" method="POST" class="needs-validation" novalidate data-disable-on-submit>
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input name="username" id="username" type="text" class="form-control" placeholder="Enter your username" required autocomplete="username">
+          <div class="invalid-feedback">Please enter your username.</div>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input name="password" id="password" type="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-pw-toggle="password" aria-label="Show password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div class="invalid-feedback">Please enter your password.</div>
+        </div>
+        <button class="btn btn-brand btn-lg w-100 mt-2">Continue</button>
+      </form>
+
+      <div class="auth-divider">or</div>
+      <p class="text-center mb-0 small text-muted">
+        Don't have an account? <a href="/signup" class="fw-semibold text-decoration-underline">Sign up</a>
+      </p>
+    </div>
+  </div>
+</div>

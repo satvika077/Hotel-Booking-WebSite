@@ -1,0 +1,101 @@
+<% layout("/layouts/boilerplate") %>
+<%
+  const l = booking.listing;
+  const img = l.image && l.image.url ? l.image.url : placeholderImage;
+  const fmtDate = function (d) { return new Date(d).toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric", year: "numeric" }); };
+  const guestName = booking.guest && booking.guest.username ? booking.guest.username : "Guest";
+%>
+<div class="wl-container wl-container--detail">
+  <div class="page-head text-center">
+    <h1>Confirm and pay</h1>
+  </div>
+  <%- include("../includes/stepper.ejs", { current: 2 }) %>
+
+  <div class="row g-4 mb-5 justify-content-center">
+    <div class="col-lg-7 order-2 order-lg-1">
+      <form action="/bookings/<%= booking._id %>/payment" method="POST" novalidate class="needs-validation" data-disable-on-submit data-wizard>
+        <!-- Step 2: guest details -->
+        <section class="form-card step-pane" data-pane>
+          <h2 class="h5 mb-4">Your trip &amp; guest details</h2>
+          <div class="guest-card mb-4">
+            <span class="avatar"><%= guestName.charAt(0).toUpperCase() %></span>
+            <div>
+              <b><%= guestName %></b><br>
+              <span class="text-muted small"><%= booking.guest && booking.guest.email ? booking.guest.email : "" %></span>
+            </div>
+          </div>
+          <div class="detail-list mb-4">
+            <div class="row-item"><span class="k">Check-in</span><span class="v"><%= fmtDate(booking.checkIn) %></span></div>
+            <div class="row-item"><span class="k">Checkout</span><span class="v"><%= fmtDate(booking.checkOut) %></span></div>
+            <div class="row-item"><span class="k">Guests</span><span class="v"><%= booking.guests %></span></div>
+            <div class="row-item"><span class="k">Duration</span><span class="v"><%= booking.nights %> night<%= booking.nights !== 1 ? 's' : '' %></span></div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="/listings/<%= l._id %>" class="btn btn-outline-dark">Change dates</a>
+            <button type="button" class="btn btn-brand flex-grow-1" data-go="1">Continue to payment</button>
+          </div>
+        </section>
+
+        <!-- Step 3: payment -->
+        <section class="form-card step-pane" data-pane>
+          <h2 class="h5 mb-3">Pay with card</h2>
+          <div class="card-visual" aria-hidden="true">
+            <div class="small opacity-75 mb-2">Card number</div>
+            <div class="fs-5" data-card-preview>#### #### #### ####</div>
+          </div>
+          <p class="form-hint mb-3">Demo payment form: use any card ending in <code>4242</code> for success, or <code>0002</code> to simulate a declined payment.</p>
+
+          <div class="mb-3">
+            <label for="cardName" class="form-label">Name on card</label>
+            <input type="text" name="cardName" id="cardName" class="form-control" required autocomplete="cc-name">
+            <div class="invalid-feedback">Enter the name on your card.</div>
+          </div>
+          <div class="mb-3">
+            <label for="cardNumber" class="form-label">Card number</label>
+            <input type="text" name="cardNumber" id="cardNumber" class="form-control" required
+              inputmode="numeric" pattern="[\d ]{13,23}" autocomplete="cc-number" data-format="card" placeholder="4242 4242 4242 4242">
+            <div class="invalid-feedback">Enter a valid card number (13 to 19 digits).</div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="expiry" class="form-label">Expiry (MM/YY)</label>
+              <input type="text" name="expiry" id="expiry" class="form-control" required
+                pattern="(0[1-9]|1[0-2])\/\d{2}" placeholder="12/28" autocomplete="cc-exp" data-format="expiry">
+              <div class="invalid-feedback">Use MM/YY format.</div>
+            </div>
+            <div class="col-6">
+              <label for="cvv" class="form-label">CVV</label>
+              <input type="password" name="cvv" id="cvv" class="form-control" required
+                pattern="\d{3,4}" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
+              <div class="invalid-feedback">Enter a valid CVV.</div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4 flex-wrap">
+            <button type="button" class="btn btn-outline-dark" data-go="0">Back</button>
+            <button type="submit" class="btn btn-brand btn-lg flex-grow-1">Confirm and pay &#8377;<%= booking.total.toLocaleString("en-IN") %></button>
+          </div>
+        </section>
+      </form>
+    </div>
+
+    <!-- Right-side Airbnb-style light Summary Card -->
+    <div class="col-lg-5 order-1 order-lg-2">
+      <div class="summary-card" style="position: sticky; top: calc(var(--nav-height) + 1.5rem);">
+        <div class="sum-head">
+          <div class="sum-thumb img-frame">
+            <img src="<%= img %>" alt="<%= l.title %>" data-fallback="<%= placeholderImage %>">
+          </div>
+          <div>
+            <h2 class="h6 mb-1 fw-semibold"><%= l.title %></h2>
+            <p class="small text-muted mb-0"><%= l.location %>, <%= l.country %></p>
+          </div>
+        </div>
+        <h3 class="h6 fw-semibold mb-3">Price details</h3>
+        <div class="sum-row"><span><%= booking.nights %> night<%= booking.nights !== 1 ? 's' : '' %> &middot; <%= booking.guests %> guest<%= booking.guests !== 1 ? 's' : '' %></span></div>
+        <div class="sum-row"><span>Subtotal</span><span>&#8377;<%= booking.subtotal.toLocaleString("en-IN") %></span></div>
+        <div class="sum-row"><span>GST (18%)</span><span>&#8377;<%= booking.tax.toLocaleString("en-IN") %></span></div>
+        <div class="sum-total"><span>Total (INR)</span><span>&#8377;<%= booking.total.toLocaleString("en-IN") %></span></div>
+      </div>
+    </div>
+  </div>
+</div>

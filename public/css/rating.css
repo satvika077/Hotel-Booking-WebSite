@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Crisp vector star ratings (replaces legacy sprite sheets)
+   Preserves exact .starability-result and .starability-slot markup & values.
+   ========================================================================== */
+.starability-result {
+  position: relative;
+  display: inline-block;
+  width: 96px;
+  height: 18px;
+  font-size: 0;
+  color: transparent;
+  line-height: 1;
+}
+
+.starability-result::before {
+  content: "\2605\2605\2605\2605\2605";
+  position: absolute;
+  inset: 0;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #dddddd;
+  line-height: 18px;
+}
+
+.starability-result::after {
+  content: "\2605\2605\2605\2605\2605";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 18px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #222222;
+  line-height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.starability-result[data-rating="5"]::after { width: 100%; }
+.starability-result[data-rating="4"]::after { width: 80%; }
+.starability-result[data-rating="3"]::after { width: 60%; }
+.starability-result[data-rating="2"]::after { width: 40%; }
+.starability-result[data-rating="1"]::after { width: 20%; }
+.starability-result[data-rating="0"]::after { width: 0%; }
+
+/* Interactive star rating picker in review form */
+.starability-slot {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: 0;
+  border: none;
+  gap: 2px;
+  margin: 0;
+  min-height: 36px;
+}
+
+.starability-slot > input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.starability-slot > input.input-no-rate {
+  display: none;
+}
+
+.starability-slot > label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 0;
+  color: transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease;
+}
+
+.starability-slot > label::after {
+  content: "\2605";
+  font-size: 28px;
+  line-height: 1;
+  color: #222222;
+  transition: color 0.14s ease, transform 0.14s ease;
+}
+
+.starability-slot > label:hover {
+  transform: scale(1.12);
+}
+
+/* Fill stars up to the checked input */
+.starability-slot > input:checked ~ label::after {
+  color: #dddddd;
+}
+
+.starability-slot > input:checked + label::after {
+  color: #222222;
+}
+
+/* Preview on hover */
+.starability-slot:hover > label::after {
+  color: #ff385c;
+}
+
+.starability-slot > label:hover ~ label::after {
+  color: #dddddd;
+}
+
+.starability-slot > input:focus-visible + label {
+  outline: 2px solid #222222;
+  outline-offset: 2px;
+  border-radius: 6px;
+}

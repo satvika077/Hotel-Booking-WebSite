@@ -1,0 +1,12 @@
+<% layout("/layouts/boilerplate") %>
+<div class="wl-container">
+  <div class="error-page">
+    <div class="error-code"><%= err.statusCode || 500 %></div>
+    <h1 class="h3 mt-2 mb-2"><%= (err.statusCode === 404) ? "We can't seem to find the page you're looking for." : "Something went wrong" %></h1>
+    <p class="text-muted mx-auto" style="max-width: 44ch"><%= err.message || "An unexpected error occurred." %></p>
+    <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+      <a href="/listings" class="btn btn-brand">Back to Explore</a>
+      <button type="button" onclick="history.back()" class="btn btn-outline-dark">Go back</button>
+    </div>
+  </div>
+</div>

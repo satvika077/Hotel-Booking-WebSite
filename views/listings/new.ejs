@@ -1,0 +1,101 @@
+<% layout("/layouts/boilerplate") %>
+<div class="wl-container wl-container--narrow">
+  <div class="page-head">
+    <h1>List your place</h1>
+    <p class="subtitle">Share a few details about your stay to start welcoming guests.</p>
+  </div>
+
+  <div class="form-card">
+    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data" data-disable-on-submit>
+      <h2 class="form-section-title">Basic details</h2>
+      <div class="mb-3">
+        <label for="title" class="form-label">Listing title</label>
+        <input id="title" name="listing[title]" placeholder="e.g. Cozy beachfront villa with ocean view" type="text" class="form-control" required>
+        <div class="valid-feedback">Title looks good!</div>
+        <div class="invalid-feedback">Please enter a title.</div>
+      </div>
+
+      <div class="mb-4">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="listing[description]" placeholder="Tell guests what makes your place special..." class="form-control" required></textarea>
+        <div class="invalid-feedback">Please enter a short description.</div>
+      </div>
+
+      <h2 class="form-section-title">Photo</h2>
+      <div class="mb-4">
+        <div class="upload-dropzone">
+          <i class="fa-regular fa-image fa-2x text-muted mb-2 d-block"></i>
+          <label for="image" class="form-label mb-1">Upload listing image <span class="form-hint">(optional)</span></label>
+          <p class="form-hint mb-3">JPG, PNG or WebP &mdash; wide landscape photos look best.</p>
+          <input id="image" name="listing[image]" type="file" accept="image/*" class="form-control" data-preview-input="newImgPreview">
+          <img id="newImgPreview" class="upload-preview" alt="Selected listing preview" hidden>
+        </div>
+      </div>
+
+      <h2 class="form-section-title">Pricing &amp; capacity</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="price" class="form-label">Price per night (&#8377;)</label>
+          <input id="price" name="listing[price]" type="number" min="0" placeholder="1500" class="form-control" required>
+          <div class="invalid-feedback">Please enter a valid price.</div>
+        </div>
+        <div class="col-md-4">
+          <label for="category" class="form-label">Category</label>
+          <select id="category" name="listing[category]" class="form-select">
+            <% categories.forEach(function (c) { %><option value="<%= c.slug %>"><%= c.label %></option><% }); %>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="maxGuests" class="form-label">Max guests</label>
+          <input id="maxGuests" name="listing[maxGuests]" type="number" min="1" max="50" value="4" class="form-control">
+        </div>
+      </div>
+
+      <h2 class="form-section-title">Location</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-md-7">
+          <label for="location" class="form-label">City or area</label>
+          <input id="location" name="listing[location]" placeholder="e.g. Goa, Malibu, Florence" class="form-control" required>
+          <div class="invalid-feedback">Please enter a valid location.</div>
+        </div>
+        <div class="col-md-5">
+          <label for="country" class="form-label">Country</label>
+          <input id="country" name="listing[country]" type="text" placeholder="e.g. India" class="form-control" required>
+          <div class="invalid-feedback">Please enter a valid country.</div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="latitude" class="form-label">Latitude <span class="form-hint">(optional)</span></label>
+          <input id="latitude" name="listing[latitude]" type="number" step="0.000001" min="-90" max="90" placeholder="e.g. 28.6139" class="form-control">
+          <div class="invalid-feedback">Range: -90 to 90.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="longitude" class="form-label">Longitude <span class="form-hint">(optional)</span></label>
+          <input id="longitude" name="listing[longitude]" type="number" step="0.000001" min="-180" max="180" placeholder="e.g. 77.2090" class="form-control">
+          <div class="invalid-feedback">Range: -180 to 180.</div>
+        </div>
+      </div>
+      <p class="form-hint mb-4">
+        Leave coordinates blank and we'll look up the pin from your address, or copy them from
+        <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Google Maps</a>.
+      </p>
+
+      <h2 class="form-section-title">Amenities</h2>
+      <div class="amenity-picker mb-4">
+        <% amenityOptions.forEach(function (opt) { %>
+          <label class="amenity-option">
+            <input type="checkbox" name="listing[amenities]" value="<%= opt.label %>">
+            <span><i class="fa-solid <%= opt.icon %>"></i> <%= opt.label %></span>
+          </label>
+        <% }); %>
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 border-top">
+        <a href="/listings" class="btn-ghost px-0">Cancel</a>
+        <button class="btn btn-brand btn-lg add-btn">Publish listing</button>
+      </div>
+    </form>
+  </div>
+</div>

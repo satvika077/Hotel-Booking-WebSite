@@ -1,0 +1,196 @@
+<% layout("/layouts/boilerplate") %>
+<%
+  const base = {
+    search: filters.search,
+    category: filters.category,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
+    minRating: filters.minRating,
+    view: filters.view === "map" ? "map" : "",
+    checkIn: filters.checkIn,
+    checkOut: filters.checkOut,
+    guests: filters.guests > 1 ? filters.guests : ""
+  };
+  const link = function (o) { return "/listings" + buildQueryString(base, o || {}); };
+  const cardQs = buildQueryString({
+    checkIn: filters.checkIn,
+    checkOut: filters.checkOut,
+    guests: filters.guests > 1 ? filters.guests : ""
+  });
+  const activeCat = filters.category && filters.category !== "trending" ? filters.category : "";
+  const activeCatObj = categories.find(function (c) { return c.slug === activeCat; });
+  const hasModalFilters = filters.minPrice != null || filters.maxPrice != null || filters.minRating != null;
+  const json = function (o) { return JSON.stringify(o).replace(/</g, "\\u003c"); };
+
+  const activeChips = [];
+  if (filters.search) activeChips.push({ label: 'Location: "' + filters.search + '"', href: link({ search: "" }) });
+  if (activeCatObj) activeChips.push({ label: activeCatObj.label, href: link({ category: "" }) });
+  if (filters.minPrice != null) activeChips.push({ label: "Min ₹" + filters.minPrice.toLocaleString("en-IN"), href: link({ minPrice: "" }) });
+  if (filters.maxPrice != null) activeChips.push({ label: "Max ₹" + filters.maxPrice.toLocaleString("en-IN"), href: link({ maxPrice: "" }) });
+  if (filters.minRating != null) activeChips.push({ label: filters.minRating + "+ stars", href: link({ minRating: "" }) });
+  if (hasDates) activeChips.push({ label: filters.checkIn + " → " + filters.checkOut, href: link({ checkIn: "", checkOut: "" }) });
+  if (filters.guests > 1) activeChips.push({ label: filters.guests + " guests", href: link({ guests: "" }) });
+%>
+
+<!-- ============ STICKY CATEGORY BAR (AIRBNB STYLE) ============ -->
+<div class="cat-bar-sticky" id="catBar">
+  <div class="cat-bar-inner">
+    <div class="cat-scroll-area">
+      <button type="button" class="cat-scroll-btn prev is-hidden" id="catPrev" aria-label="Scroll categories left">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <nav class="chips" id="catChips" aria-label="Browse by category">
+        <a class="chip <%= !activeCat ? 'active' : '' %>" href="<%= link({ category: '' }) %>">
+          <i class="fa-solid fa-fire"></i>
+          <span>All stays</span>
+        </a>
+        <% categories.forEach(function (c) { %>
+          <a class="chip <%= activeCat === c.slug ? 'active' : '' %>" href="<%= link({ category: c.slug }) %>">
+            <i class="<%= c.icon %>"></i>
+            <span><%= c.label %></span>
+          </a>
+        <% }); %>
+      </nav>
+      <button type="button" class="cat-scroll-btn next" id="catNext" aria-label="Scroll categories right">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="cat-actions">
+      <button type="button" class="ab-filter-btn" data-bs-toggle="modal" data-bs-target="#filtersModal" aria-label="Open filters">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Filters</span>
+        <% if (hasModalFilters) { %>
+          <span class="filter-dot" aria-hidden="true"></span>
+        <% } %>
+      </button>
+
+      <div class="ab-tax-pill form-check form-switch">
+        <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+        <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault" data-tax-toggle>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FILTERS MODAL ============ -->
+<div class="modal fade ab-modal" id="filtersModal" tabindex="-1" aria-labelledby="filtersModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h2 class="modal-title" id="filtersModalLabel">Filters</h2>
+      </div>
+      <form action="/listings" method="GET">
+        <div class="modal-body">
+          <% if (activeCat) { %><input type="hidden" name="category" value="<%= activeCat %>"><% } %>
+          <% if (filters.checkIn) { %><input type="hidden" name="checkIn" value="<%= filters.checkIn %>"><% } %>
+          <% if (filters.checkOut) { %><input type="hidden" name="checkOut" value="<%= filters.checkOut %>"><% } %>
+          <% if (filters.guests > 1) { %><input type="hidden" name="guests" value="<%= filters.guests %>"><% } %>
+          <% if (filters.view === "map") { %><input type="hidden" name="view" value="map"><% } %>
+
+          <div class="mb-4">
+            <h3 class="h6 mb-2">Location or keyword</h3>
+            <input class="form-control" type="search" id="filterLocation" name="search" value="<%= filters.search %>" placeholder="City, country, or property name">
+          </div>
+
+          <hr class="section-divider my-3">
+
+          <h3 class="h6 mb-2">Price range</h3>
+          <p class="form-hint mb-3">Nightly prices before taxes</p>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <label class="form-label" for="minPrice">Minimum (&#8377;)</label>
+              <input class="form-control" type="number" min="0" id="minPrice" name="minPrice" value="<%= filters.minPrice != null ? filters.minPrice : '' %>" placeholder="0">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="maxPrice">Maximum (&#8377;)</label>
+              <input class="form-control" type="number" min="0" id="maxPrice" name="maxPrice" value="<%= filters.maxPrice != null ? filters.maxPrice : '' %>" placeholder="Any">
+            </div>
+          </div>
+
+          <hr class="section-divider my-3">
+
+          <h3 class="h6 mb-2">Minimum guest rating</h3>
+          <select class="form-select" id="minRating" name="minRating">
+            <option value="">Any rating</option>
+            <% [3, 4, 4.5].forEach(function (r) { %>
+              <option value="<%= r %>" <%= filters.minRating === r ? "selected" : "" %>><%= r %> stars and up</option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <a class="btn-ghost px-0" href="<%= link({ search: '', minPrice: '', maxPrice: '', minRating: '' }) %>">Clear all</a>
+          <button type="submit" class="btn btn-dark px-4">Show stays</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN CONTENT ============ -->
+<div class="wl-container">
+  <% if (isFiltered) { %>
+    <div class="results-meta">
+      <div class="active-filters">
+        <strong><%= allListings.length %> <%= allListings.length === 1 ? "stay" : "stays" %></strong>
+        <% activeChips.forEach(function (chip) { %>
+          <a class="filter-pill" href="<%= chip.href %>" aria-label="Remove <%= chip.label %> filter">
+            <span><%= chip.label %></span>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </a>
+        <% }); %>
+      </div>
+      <a href="/listings<%= filters.view === 'map' ? '?view=map' : '' %>" class="clear-link">Clear all filters</a>
+    </div>
+  <% } %>
+
+  <% if (typeof priceRangeError !== "undefined" && priceRangeError) { %>
+    <div class="alert alert-warning mt-3" role="alert">
+      <i class="fa-solid fa-triangle-exclamation me-2"></i>
+      Minimum price (&#8377;<%= filters.minPrice.toLocaleString("en-IN") %>) is higher than maximum price (&#8377;<%= filters.maxPrice.toLocaleString("en-IN") %>). Adjust the range to see matching stays.
+    </div>
+  <% } %>
+
+  <% if (filters.view === "map") { %>
+    <div id="map-status-bar" class="map-status-note mt-3" hidden></div>
+    <div id="search-map" class="search-map-container" role="region" aria-label="Map of stays"></div>
+    <div id="unmapped-list" class="unmapped-panel mb-5" hidden></div>
+    <script>
+      window.MAP_API_KEY = <%- json(mapApiKey) %>;
+      const listingsForMap = <%- json(listingsForMap) %>;
+    </script>
+    <% if (mapApiKey) { %><script src="https://maps.googleapis.com/maps/api/js?key=<%= encodeURIComponent(mapApiKey) %>" async defer></script><% } %>
+    <script src="/js/searchMap.js"></script>
+  <% } else if (allListings.length) { %>
+    <div class="listing-grid" data-stagger>
+      <% for (let listing of allListings) { %>
+        <%- include("../includes/hotel-card.ejs", { listing: listing, qs: cardQs, gstRate: gstRate }) %>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+      <h2 class="h4 mb-2">No exact matches</h2>
+      <p class="text-muted mb-4">Try changing or removing some of your filters or searching another destination.</p>
+      <a href="/listings" class="btn btn-dark">Remove all filters</a>
+    </div>
+  <% } %>
+</div>
+
+<!-- ============ FLOATING SHOW MAP / LIST PILL ============ -->
+<% if (allListings.length || filters.view === "map") { %>
+  <a
+    class="floating-map-btn"
+    href="<%= link({ view: filters.view === 'map' ? '' : 'map' }) %>"
+    aria-label="<%= filters.view === 'map' ? 'Show list view' : 'Show map view' %>"
+  >
+    <% if (filters.view === "map") { %>
+      <span>Show list</span>
+      <i class="fa-solid fa-list"></i>
+    <% } else { %>
+      <span>Show map</span>
+      <i class="fa-solid fa-map"></i>
+    <% } %>
+  </a>
+<% } %>

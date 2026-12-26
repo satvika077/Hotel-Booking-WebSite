@@ -1,0 +1,95 @@
+/* ==========================================================================
+   WanderLust — Airbnb-Inspired Design System
+   Single source of truth for palette, typography, radii, shadows & spacing.
+   ========================================================================== */
+:root {
+  /* ---- Airbnb-inspired palette ---- */
+  --c-brand: #ff385c;            /* coral / Rausch red accent */
+  --c-brand-hover: #e00b41;
+  --c-brand-deep: #d70466;
+  --c-brand-grad: linear-gradient(to right, #e61e4d 0%, #e31c5f 50%, #d70466 100%);
+  --c-brand-soft: #fff0f3;
+
+  --c-ink: #222222;              /* primary charcoal text */
+  --c-ink-soft: #484848;
+  --c-muted: #6a6a6a;            /* secondary metadata text */
+  --c-subtle: #717171;
+  --c-placeholder: #8c8c8c;
+
+  --c-bg: #ffffff;               /* clean white canvas */
+  --c-surface: #ffffff;
+  --c-surface-2: #f7f7f7;        /* footer, subtle fills, hovers */
+  --c-surface-3: #ebebeb;
+
+  --c-border: #dddddd;           /* cards, inputs, pills */
+  --c-border-light: #ebebeb;     /* section hairlines */
+  --c-border-dark: #b0b0b0;      /* strong input borders */
+
+  --c-success: #008a05;          /* available / confirmed */
+  --c-success-bg: #eff9ef;
+  --c-danger: #c13515;           /* errors / declined */
+  --c-danger-bg: #fff5f3;
+  --c-warning: #8f5c00;
+  --c-warning-bg: #fff8e6;
+
+  /* Backwards-compatible aliases (so any minor reference stays coherent) */
+  --c-navy-950: #222222;
+  --c-navy-900: #222222;
+  --c-navy-800: #333333;
+  --c-navy-700: #484848;
+  --c-gold-300: #ffd6de;
+  --c-gold-400: #ff5a76;
+  --c-gold-500: #ff385c;
+  --c-gold-600: #e00b41;
+  --c-gold-700: #d70466;
+  --c-teal-500: #008a05;
+  --c-red-500: #c13515;
+  --c-on-dark: #ffffff;
+
+  /* ---- Typography ---- */
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-body);
+
+  /* ---- Radii ---- */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows (subtle, Airbnb-style) ---- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.14);
+  --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.22);
+
+  /* ---- Layout & spacing ---- */
+  --nav-height: 80px;
+  --cat-height: 78px;
+  --container-max: 1440px;
+  --detail-max: 1120px;
+  --page-gutter: clamp(1.25rem, 3.5vw, 5rem);
+  --space-section: clamp(2.5rem, 5vw, 4rem);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.22s;
+  --dur-slow: 0.45s;
+  --dur-image-zoom: 0.55s;
+  --reveal-distance: 14px;
+  --stagger-step: 30ms;
+  --page-leave: 100ms;
+
+  /* ---- Bootstrap variable overrides ---- */
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: var(--c-ink);
+  --bs-body-bg: var(--c-bg);
+  --bs-border-color: var(--c-border);
+  --bs-link-color: var(--c-ink);
+  --bs-link-hover-color: var(--c-brand);
+  --bs-border-radius: var(--radius-sm);
+}

@@ -1,0 +1,108 @@
+<%
+  const f = typeof filters !== "undefined" ? filters : {};
+  const activeCat = f.category && f.category !== "trending" ? f.category : "";
+%>
+<header class="site-nav" role="banner">
+  <div class="nav-inner">
+    <!-- Left: Brand logo -->
+    <a class="brand" href="/listings" aria-label="WanderLust home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2C11.7 2 8.2 5.4 8.2 9.7c0 6.2 7.8 18.8 7.8 18.8s7.8-12.6 7.8-18.8C23.8 5.4 20.3 2 16 2zm0 11.2a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+      </svg>
+      <span>wanderlust</span>
+    </a>
+
+    <!-- Center: Prominent Airbnb pill search bar -->
+    <div class="ab-search-wrap">
+      <form class="ab-search-pill" role="search" action="/listings" method="GET" data-range data-pop-align="center">
+        <div class="ab-search-seg ab-search-seg--dest">
+          <label class="ab-search-label" for="nav-search-input">Where</label>
+          <input
+            id="nav-search-input"
+            type="search"
+            name="search"
+            placeholder="Search destinations"
+            value="<%= f.search || '' %>"
+            autocomplete="off"
+            aria-label="Search destinations"
+          >
+        </div>
+
+        <span class="ab-search-divider" aria-hidden="true"></span>
+
+        <button type="button" class="ab-search-seg ab-search-seg--date" data-range-trigger="in" aria-label="Choose check in date">
+          <span class="ab-search-label">Check in</span>
+          <span class="ab-search-val is-placeholder" data-range-display>Add dates</span>
+        </button>
+
+        <span class="ab-search-divider" aria-hidden="true"></span>
+
+        <button type="button" class="ab-search-seg ab-search-seg--date" data-range-trigger="out" aria-label="Choose check out date">
+          <span class="ab-search-label">Check out</span>
+          <span class="ab-search-val is-placeholder" data-range-display>Add dates</span>
+        </button>
+
+        <span class="ab-search-divider" aria-hidden="true"></span>
+
+        <div class="ab-search-seg ab-search-seg--guests">
+          <span class="ab-search-label">Who</span>
+          <div class="ab-search-guests-inline" data-guests data-min="1" data-max="16">
+            <button type="button" data-dec aria-label="Fewer guests">&minus;</button>
+            <output aria-live="polite"></output>
+            <button type="button" data-inc aria-label="More guests">+</button>
+            <input type="number" name="guests" min="1" max="16" value="<%= f.guests || 1 %>" aria-label="Guests">
+          </div>
+        </div>
+
+        <button type="submit" class="ab-search-btn" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <!-- Real submitted date inputs driven by datepicker.js -->
+        <input id="nav-in" type="date" name="checkIn" data-range-in value="<%= f.checkIn || '' %>" aria-label="Check in date">
+        <input id="nav-out" type="date" name="checkOut" data-range-out value="<%= f.checkOut || '' %>" aria-label="Check out date">
+        <% if (activeCat) { %><input type="hidden" name="category" value="<%= activeCat %>"><% } %>
+        <% if (f.minPrice != null) { %><input type="hidden" name="minPrice" value="<%= f.minPrice %>"><% } %>
+        <% if (f.maxPrice != null) { %><input type="hidden" name="maxPrice" value="<%= f.maxPrice %>"><% } %>
+        <% if (f.minRating != null) { %><input type="hidden" name="minRating" value="<%= f.minRating %>"><% } %>
+        <% if (f.view === "map") { %><input type="hidden" name="view" value="map"><% } %>
+      </form>
+    </div>
+
+    <!-- Right: Hosting option + Account menu -->
+    <nav class="nav-right" aria-label="User navigation">
+      <a href="/listings/new" class="nav-host-link">WanderLust your home</a>
+
+      <div class="dropdown">
+        <button
+          class="nav-user-btn"
+          type="button"
+          id="userMenuBtn"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="Account menu"
+        >
+          <i class="fa-solid fa-bars"></i>
+          <% if (currUser && currUser.username) { %>
+            <span class="nav-user-avatar is-authed"><%= currUser.username.charAt(0).toUpperCase() %></span>
+          <% } else { %>
+            <span class="nav-user-avatar"><i class="fa-solid fa-user"></i></span>
+          <% } %>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end nav-dropdown" aria-labelledby="userMenuBtn">
+          <% if (!currUser) { %>
+            <li><a class="dropdown-item fw-semibold" href="/signup">Sign up</a></li>
+            <li><a class="dropdown-item" href="/login">Log in</a></li>
+          <% } else { %>
+            <li><div class="dropdown-header">Signed in as <%= currUser.username %></div></li>
+            <li><a class="dropdown-item fw-semibold" href="/bookings">My bookings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout">Log out</a></li>
+          <% } %>
+          <li class="d-lg-none"><hr class="dropdown-divider"></li>
+          <li class="d-lg-none"><a class="dropdown-item" href="/listings/new">WanderLust your home</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</header>

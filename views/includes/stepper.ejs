@@ -1,0 +1,14 @@
+<%# params: current (1 to 4, or 5 when everything is complete) %>
+<% const labels = ["Select room", "Guest details", "Payment", "Confirmation"];
+   const finalProgress = Math.min(1, (current - 1) / 3);
+   const startProgress = Math.max(0, (current - 2) / 3); %>
+<div class="stepper" style="--progress: <%= startProgress.toFixed(3) %>" data-progress="<%= finalProgress.toFixed(3) %>" aria-label="Booking progress">
+  <span class="track-fill"></span>
+  <% labels.forEach(function (label, i) { const n = i + 1;
+     const cls = n < current ? "is-done" : (n === current ? "is-current" : ""); %>
+    <div class="step <%= cls %>" <%- n === current ? 'aria-current="step"' : '' %>>
+      <div class="dot"><%- n < current ? '<i class="fa-solid fa-check"></i>' : n %></div>
+      <%= label %>
+    </div>
+  <% }); %>
+</div>

@@ -1,0 +1,43 @@
+<% layout("/layouts/boilerplate") %>
+<%
+  const l = booking.listing;
+  const fmt = function (d) { return new Date(d).toLocaleDateString("en-IN", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
+%>
+<div class="wl-container wl-container--narrow">
+  <div class="page-head text-center">
+    <h1>You're all set!</h1>
+  </div>
+  <%- include("../includes/stepper.ejs", { current: 5 }) %>
+
+  <div class="success-wrap mb-5">
+    <div class="check-anim" role="img" aria-label="Booking confirmed">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52 L45 66 L71 37"/></svg>
+    </div>
+    <h2 class="h3 mb-2">Reservation confirmed</h2>
+    <p class="text-muted mb-4">Your stay at <strong><%= l.title %></strong> is booked.</p>
+
+    <div class="form-card text-start">
+      <h3 class="form-section-title">Reservation details</h3>
+      <div class="detail-list">
+        <div class="row-item"><span class="k">Confirmation #</span><span class="v conf-code"><%= booking._id.toString().slice(-8).toUpperCase() %></span></div>
+        <div class="row-item"><span class="k">Property</span><span class="v"><%= l.title %></span></div>
+        <div class="row-item"><span class="k">Location</span><span class="v"><%= l.location %>, <%= l.country %></span></div>
+        <div class="row-item"><span class="k">Check-in</span><span class="v"><%= fmt(booking.checkIn) %></span></div>
+        <div class="row-item"><span class="k">Checkout</span><span class="v"><%= fmt(booking.checkOut) %></span></div>
+        <div class="row-item"><span class="k">Guests</span><span class="v"><%= booking.guests %></span></div>
+        <div class="row-item"><span class="k">Total paid</span><span class="v">&#8377;<%= booking.total.toLocaleString("en-IN") %></span></div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+      <a href="/bookings" class="btn btn-outline-dark">View my bookings</a>
+      <a href="/listings/<%= l._id %>" class="btn btn-brand">View property</a>
+      <% if (l.geometry && l.geometry.coordinates && l.geometry.coordinates.length === 2) {
+        const lng = l.geometry.coordinates[0], lat = l.geometry.coordinates[1]; %>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= lat %>,<%= lng %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
+          <i class="fa-solid fa-diamond-turn-right me-1"></i> Get directions
+        </a>
+      <% } %>
+    </div>
+  </div>
+</div>

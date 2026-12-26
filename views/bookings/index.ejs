@@ -1,0 +1,66 @@
+<% layout("/layouts/boilerplate") %>
+<div class="wl-container">
+  <div class="page-head d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <h1>Trips &amp; bookings</h1>
+      <p class="subtitle">Manage your upcoming and past stays.</p>
+    </div>
+    <% if (bookings.length) { %><a href="/listings" class="btn btn-outline-dark">Explore stays</a><% } %>
+  </div>
+
+  <% if (!bookings.length) { %>
+    <div class="empty-state">
+      <div class="empty-icon"><i class="fa-solid fa-suitcase-rolling"></i></div>
+      <h2 class="h4 mb-2">No trips booked... yet!</h2>
+      <p class="text-muted mb-4">Time to dust off your bags and start planning your next adventure.</p>
+      <a href="/listings" class="btn btn-brand btn-lg">Start searching</a>
+    </div>
+  <% } else { %>
+    <div class="row g-4 mb-5">
+      <% for (let booking of bookings) {
+        const l = booking.listing;
+        const isCancelled = booking.status === 'cancelled';
+        const isConfirmed = booking.status === 'confirmed';
+        const img = l && l.image && l.image.url ? l.image.url : placeholderImage;
+      %>
+        <div class="col-md-6 col-lg-4">
+          <div class="booking-item <%= isCancelled ? 'is-cancelled' : '' %>">
+            <div class="img-frame">
+              <img src="<%= img %>" alt="<%= l ? l.title : 'Removed property' %>" loading="lazy" data-fallback="<%= placeholderImage %>">
+            </div>
+            <div class="bk-body">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h2 class="h6 mb-0 fw-semibold"><%= l ? l.title : "Property no longer available" %></h2>
+                <span class="status-badge status-<%= booking.status %>"><%= booking.status %></span>
+              </div>
+              <% if (l) { %><p class="bk-meta"><i class="fa-solid fa-location-dot"></i><%= l.location %></p><% } %>
+              <p class="bk-meta">
+                <i class="fa-regular fa-calendar"></i>
+                <%= new Date(booking.checkIn).toLocaleDateString("en-IN") %> &ndash; <%= new Date(booking.checkOut).toLocaleDateString("en-IN") %>
+              </p>
+              <p class="bk-meta">
+                <i class="fa-solid fa-user-group"></i>
+                <%= booking.guests %> guest<%= booking.guests !== 1 ? 's' : '' %> &middot; <strong>&#8377;<%= booking.total.toLocaleString("en-IN") %></strong>
+              </p>
+
+              <div class="mt-auto pt-3 d-flex flex-wrap gap-2">
+                <% if (l) { %><a href="/listings/<%= l._id %>" class="btn btn-sm btn-outline-dark">View stay</a><% } %>
+                <% if (isConfirmed) { %>
+                  <a href="/bookings/<%= booking._id %>/confirmation" class="btn btn-sm btn-dark">Confirmation</a>
+                <% } %>
+                <% if (!isCancelled && booking.paymentStatus !== 'paid') { %>
+                  <a href="/bookings/<%= booking._id %>/payment" class="btn btn-sm btn-brand">Complete payment</a>
+                <% } %>
+                <% if (isConfirmed || booking.status === 'pending') { %>
+                  <form method="POST" action="/bookings/<%= booking._id %>/cancel" data-disable-on-submit data-confirm="Cancel this booking?" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</div>
