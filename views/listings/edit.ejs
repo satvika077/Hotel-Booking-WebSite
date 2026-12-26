@@ -1,86 +1,245 @@
+
 <% layout("/layouts/boilerplate") %>
+
 <div class="wl-container wl-container--narrow">
-  <div class="page-head">
-    <h1>Edit your listing</h1>
-    <p class="subtitle">Update your property details, pricing, photos or amenities.</p>
-  </div>
 
-  <div class="form-card">
-    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data" data-disable-on-submit>
-      <h2 class="form-section-title">Basic details</h2>
-      <div class="mb-3">
-        <label for="title" class="form-label">Listing title</label>
-        <input name="listing[title]" id="title" value="<%= listing.title %>" type="text" class="form-control" required>
-        <div class="valid-feedback">Title looks good!</div>
-        <div class="invalid-feedback">Please enter a title.</div>
-      </div>
+    <!-- Page heading -->
+    <div class="page-head">
+        <h1>Update your listing</h1>
+        <p class="subtitle">
+            Keep your property information, pricing, photos and amenities up to date.
+        </p>
+    </div>
 
-      <div class="mb-4">
-        <label for="description" class="form-label">Description</label>
-        <textarea name="listing[description]" id="description" class="form-control" required><%= listing.description %></textarea>
-        <div class="invalid-feedback">Please enter a short description.</div>
-      </div>
+    <div class="form-card">
+        <form
+            method="POST"
+            action="/listings/<%= listing._id %>?_method=PUT"
+            novalidate
+            class="needs-validation"
+            enctype="multipart/form-data"
+            data-disable-on-submit
+        >
 
-      <h2 class="form-section-title">Photo</h2>
-      <div class="mb-3">
-        <label class="form-label d-block">Current photo</label>
-        <img src="<%= originalImageUrl %>" class="edit-thumb" alt="<%= listing.title %>">
-      </div>
-      <div class="mb-4">
-        <label for="image" class="form-label">Replace photo <span class="form-hint">(optional)</span></label>
-        <input name="listing[image]" id="image" class="form-control" type="file" accept="image/*" data-preview-input="editImgPreview">
-        <img id="editImgPreview" class="upload-preview" alt="New photo preview" hidden>
-      </div>
+            <!-- Basic details -->
+            <h2 class="form-section-title">Property details</h2>
 
-      <h2 class="form-section-title">Pricing &amp; capacity</h2>
-      <div class="row g-3 mb-4">
-        <div class="col-md-4">
-          <label for="price" class="form-label">Price per night (&#8377;)</label>
-          <input name="listing[price]" id="price" type="number" min="0" value="<%= listing.price %>" class="form-control" required>
-          <div class="invalid-feedback">Please enter a valid price.</div>
-        </div>
-        <div class="col-md-4">
-          <label for="category" class="form-label">Category</label>
-          <select id="category" name="listing[category]" class="form-select">
-            <% categories.forEach(function (c) { %><option value="<%= c.slug %>" <%= listing.category === c.slug ? "selected" : "" %>><%= c.label %></option><% }); %>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label for="maxGuests" class="form-label">Max guests</label>
-          <input id="maxGuests" name="listing[maxGuests]" type="number" min="1" max="50" value="<%= listing.maxGuests || 4 %>" class="form-control">
-        </div>
-      </div>
+            <div class="mb-3">
+                <label for="title" class="form-label">Listing title</label>
 
-      <h2 class="form-section-title">Location</h2>
-      <div class="row g-3 mb-4">
-        <div class="col-md-7">
-          <label for="location" class="form-label">City or area</label>
-          <input name="listing[location]" id="location" value="<%= listing.location %>" class="form-control" required>
-          <div class="invalid-feedback">Please enter a location.</div>
-        </div>
-        <div class="col-md-5">
-          <label for="country" class="form-label">Country</label>
-          <input name="listing[country]" id="country" type="text" value="<%= listing.country %>" class="form-control" required>
-          <div class="invalid-feedback">Please enter a country.</div>
-        </div>
-      </div>
+                <input
+                    name="listing[title]"
+                    id="title"
+                    value="<%= listing.title %>"
+                    type="text"
+                    class="form-control"
+                    required
+                >
 
-      <h2 class="form-section-title">Amenities</h2>
-      <% const currentAmenities = listing.amenities || []; %>
-      <div class="amenity-picker mb-4">
-        <input type="hidden" name="listing[amenities]" value="">
-        <% amenityOptions.forEach(function (opt) { %>
-          <label class="amenity-option">
-            <input type="checkbox" name="listing[amenities]" value="<%= opt.label %>" <%= currentAmenities.includes(opt.label) ? 'checked' : '' %>>
-            <span><i class="fa-solid <%= opt.icon %>"></i> <%= opt.label %></span>
-          </label>
-        <% }); %>
-      </div>
+                <div class="valid-feedback">Your title looks good!</div>
+                <div class="invalid-feedback">Please enter a listing title.</div>
+            </div>
 
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 border-top">
-        <a href="/listings/<%= listing._id %>" class="btn-ghost px-0">Cancel</a>
-        <button class="btn btn-brand btn-lg edit-btn">Save changes</button>
-      </div>
-    </form>
-  </div>
+            <div class="mb-4">
+                <label for="description" class="form-label">Description</label>
+
+                <textarea
+                    name="listing[description]"
+                    id="description"
+                    class="form-control"
+                    required
+                ><%= listing.description %></textarea>
+
+                <div class="invalid-feedback">
+                    Please provide a short property description.
+                </div>
+            </div>
+
+            <!-- Property photo -->
+            <h2 class="form-section-title">Property photo</h2>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Current photo</label>
+
+                <img
+                    src="<%= originalImageUrl %>"
+                    class="edit-thumb"
+                    alt="<%= listing.title %>"
+                >
+            </div>
+
+            <div class="mb-4">
+                <label for="image" class="form-label">
+                    Upload a new photo
+                    <span class="form-hint">(optional)</span>
+                </label>
+
+                <input
+                    name="listing[image]"
+                    id="image"
+                    class="form-control"
+                    type="file"
+                    accept="image/*"
+                    data-preview-input="editImgPreview"
+                >
+
+                <img
+                    id="editImgPreview"
+                    class="upload-preview"
+                    alt="New property photo preview"
+                    hidden
+                >
+            </div>
+
+            <!-- Pricing and capacity -->
+            <h2 class="form-section-title">Pricing &amp; capacity</h2>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <label for="price" class="form-label">
+                        Price per night (&#8377;)
+                    </label>
+
+                    <input
+                        name="listing[price]"
+                        id="price"
+                        type="number"
+                        min="0"
+                        value="<%= listing.price %>"
+                        class="form-control"
+                        required
+                    >
+
+                    <div class="invalid-feedback">
+                        Please enter a valid price.
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="category" class="form-label">Category</label>
+
+                    <select
+                        id="category"
+                        name="listing[category]"
+                        class="form-select"
+                    >
+                        <% categories.forEach(function (c) { %>
+                            <option
+                                value="<%= c.slug %>"
+                                <%= listing.category === c.slug ? "selected" : "" %>
+                            >
+                                <%= c.label %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="maxGuests" class="form-label">Maximum guests</label>
+
+                    <input
+                        id="maxGuests"
+                        name="listing[maxGuests]"
+                        type="number"
+                        min="1"
+                        max="50"
+                        value="<%= listing.maxGuests || 4 %>"
+                        class="form-control"
+                    >
+                </div>
+
+            </div>
+
+            <!-- Location -->
+            <h2 class="form-section-title">Property location</h2>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-7">
+                    <label for="location" class="form-label">City or area</label>
+
+                    <input
+                        name="listing[location]"
+                        id="location"
+                        value="<%= listing.location %>"
+                        class="form-control"
+                        required
+                    >
+
+                    <div class="invalid-feedback">
+                        Please enter the property location.
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="country" class="form-label">Country</label>
+
+                    <input
+                        name="listing[country]"
+                        id="country"
+                        type="text"
+                        value="<%= listing.country %>"
+                        class="form-control"
+                        required
+                    >
+
+                    <div class="invalid-feedback">
+                        Please enter the country.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Amenities -->
+            <h2 class="form-section-title">Property amenities</h2>
+
+            <% const currentAmenities = listing.amenities || []; %>
+
+            <div class="amenity-picker mb-4">
+
+                <input
+                    type="hidden"
+                    name="listing[amenities]"
+                    value=""
+                >
+
+                <% amenityOptions.forEach(function (opt) { %>
+                    <label class="amenity-option">
+
+                        <input
+                            type="checkbox"
+                            name="listing[amenities]"
+                            value="<%= opt.label %>"
+                            <%= currentAmenities.includes(opt.label) ? 'checked' : '' %>
+                        >
+
+                        <span>
+                            <i class="fa-solid <%= opt.icon %>"></i>
+                            <%= opt.label %>
+                        </span>
+
+                    </label>
+                <% }); %>
+
+            </div>
+
+            <!-- Form actions -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 border-top">
+
+                <a
+                    href="/listings/<%= listing._id %>"
+                    class="btn-ghost px-0"
+                >
+                    Cancel
+                </a>
+
+                <button class="btn btn-brand btn-lg edit-btn">
+                    Update listing
+                </button>
+
+            </div>
+
+        </form>
+    </div>
 </div>
